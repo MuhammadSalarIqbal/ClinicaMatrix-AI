@@ -1,0 +1,31 @@
+# --- PRIVATE CLINICAL SECURITY BLOCK (CRITICAL) ---
+confidential_blind_key.json
+
+# --- MASSIVE VECTOR DATABASES & VECTOR ARRAYS ---
+chroma_db/
+
+# --- COPYRIGHTED MEDICAL CORE LITERATURE ---
+books/
+*.pdf
+
+# --- UNWANTED SCRAPING & INTERMEDIATE PIPELINE SCRIPTS ---
+download_test.py
+mustafas_project.py
+query.py
+profile_performance.py
+benchmark_stage_breakdown.py
+backup app.py
+untitled.py
+untitled1.py
+untitled1.ipynb
+cheatsheet.ipynb
+
+# --- INTERNAL INTERMEDIATE SYSTEMS METRICS LOGS ---
+retrieval_audit_log.json
+ingested_books.json
+
+# --- RUNTIME CACHE FLOOD CONTROLS ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

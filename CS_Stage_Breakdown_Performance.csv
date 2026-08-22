@@ -1,0 +1,34 @@
+Case_ID,Query,Normalized_Query,Normalization_Sec,Vector_Retrieval_Sec,Stage1_Synthesis_Sec,Stage2_Safety_Audit_Sec,Summed_Total_Latency_Sec,Retrieved_Chunks
+1,Acute Mesenteric Ischemia,Acute mesenteric ischemia,8.36,2.432,24.842,11.386,47.02,4
+2,Status Epilepticus,Status epilepticus,0.447,0.076,31.76,13.019,45.302,4
+3,Tension Pneumothorax,Tension pneumothorax,0.504,0.073,30.25,10.893,41.72,4
+4,Infective Endocarditis,Infective endocarditis,0.497,0.08,19.27,12.447,32.294,4
+5,Aortic Dissection Type A,"Aortic Dissection Type A 
+
+Corrected to:
+Type A Aortic Dissection",0.781,0.083,25.268,12.668,38.8,4
+6,Hepatic Encephalopathy,Hepatic encephalopathy,0.567,0.083,15.938,8.854,25.442,4
+7,Myxedema Coma,Myxedema coma,0.45,0.073,18.763,13.126,32.412,4
+8,Tumor Lysis Syndrome,Tumor Lysis Syndrome,0.49,0.079,18.322,11.118,30.009,4
+9,Cauda Equina Syndrome,Cauda equina syndrome,0.512,0.074,33.59,11.197,45.373,4
+10,Acute Angle-Closure Glaucoma,Acute angle-closure glaucoma,0.563,0.08,17.237,12.372,30.252,4
+11,Diabetic Ketoacidosis,Diabetic ketoacidosis,0.464,0.082,25.221,14.607,40.374,4
+12,Acute Respiratory Distress Syndrome,Acute Respiratory Distress Syndrome (ARDS),0.594,0.088,21.529,15.755,37.966,4
+13,Pulmonary Embolism,Pulmonary embolism,0.51,0.079,19.782,12.953,33.324,4
+14,Acute Necrotizing Pancreatitis,Acute Necrotizing Pancreatitis,0.555,0.108,15.5,7.695,23.858,4
+15,Thyroid Storm,Thyrotoxic crisis,0.487,0.097,27.987,17.559,46.13,3
+16,ST-Elevation Myocardial Infarction,ST-elevation myocardial infarction,0.581,0.108,16.668,9.393,26.75,4
+17,Acute Bacterial Meningitis,Acute bacterial meningitis,0.471,0.097,16.19,9.929,26.687,4
+18,Cardiac Tamponade,Cardiac tamponade,0.464,0.103,16.999,10.017,27.583,4
+19,Pheochromocytoma Crisis,Pheochromocytoma crisis,0.54,0.12,26.698,11.837,39.195,3
+20,Anaphylactic Shock,Anaphylactic shock,0.469,0.104,29.205,15.103,44.881,3
+21,Acute Tubular Necrosis,Acute Tubular Necrosis,0.521,0.091,29.538,12.137,42.287,4
+22,Acute Adrenal Crisis,Adrenal Insufficiency,0.467,0.085,33.61,12.925,47.087,4
+23,Aneurysmal Subarachnoid Hemorrhage,Aneurysmal subarachnoid hemorrhage,0.643,0.095,24.799,11.537,37.074,4
+24,Acute Cholangitis,Acute cholangitis,0.468,0.094,30.09,8.893,39.545,4
+25,Syndrome of Inappropriate Antidiuretic Hormone Secretion,Syndrome of Inappropriate ADH Secretion (SIADH),0.723,0.093,25.453,11.424,37.693,4
+26,Immune Thrombocytopenic Purpura,Immune thrombocytopenic purpura (ITP),0.722,0.096,16.803,9.78,27.401,4
+27,Systemic Lupus Erythematosus Flare,Systemic lupus erythematosus flare,0.564,0.101,22.811,12.445,35.921,4
+28,Hyperosmolar Hyperglycemic State,Hyperosmolar Hyperglycemic Nonketotic Syndrome (HHNS),0.769,0.166,33.693,11.028,45.656,4
+29,Guillain-Barré Syndrome,Guillain-Barré syndrome,0.542,0.176,23.294,13.47,37.482,4
+30,Hepatorenal Syndrome,Hepatorenal syndrome,0.52,0.133,19.757,10.89,31.3,4
