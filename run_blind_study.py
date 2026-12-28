@@ -14,31 +14,31 @@ import logging
 class DummyStreamlit:
     def __init__(self):
         self.sidebar = self
-        
+
     def text_input(self, label, value="", placeholder="", **kwargs):
         return value
-        
+
     def set_page_config(self, **kwargs): pass
     def markdown(self, *args, **kwargs): pass
     def title(self, *args, **kwargs): pass
     def subheader(self, *args, **kwargs): pass
     def write(self, *args, **kwargs): pass
-    
+
     def error(self, msg):
         print(f"❌ [Streamlit Error]: {msg}")
-        
+
     def stop(self):
         print("🛑 [Streamlit Stopped]: Execution halted.")
         sys.exit(1)
-        
+
     def cache_resource(self, func):
         def wrapper(*args, **kwargs):
             return func(*args, **kwargs)
         return wrapper
-        
+
     def button(self, *args, **kwargs):
-        return False 
-        
+        return False
+
     def spinner(self, *args, **kwargs):
         class DummyContextManager:
             def __enter__(self): pass
@@ -64,13 +64,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 RANDOM_SEED = 42
 random.seed(RANDOM_SEED)
 EXPERIMENT_TIMESTAMP = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+NORMALIZE_QUERY_FOR_BOTH = True  # Pass identical normalized query to both models for parity
 
 OUTPUT_SHEETS_FILE = "Printable_Evaluation_Sheets.txt"
 DATA_ENTRY_CSV = "Evaluation_Data_Entry.csv"
 SECRET_KEY_FILE = "confidential_blind_key.json"
 AUDIT_LOG_FILE = "retrieval_audit_log.json"
 
-# N = 30 Pure Standard Clinical Diagnoses (Point-of-Care High-Yield Cases)
 BENCHMARK_CASES = [
     {"id": 1, "query": "Acute Mesenteric Ischemia", "axis": "Standard Clinical"},
     {"id": 2, "query": "Status Epilepticus", "axis": "Standard Clinical"},
@@ -114,7 +114,8 @@ secret_key = {
     "Metadata": {
         "Timestamp": EXPERIMENT_TIMESTAMP,
         "Random_Seed": RANDOM_SEED,
-        "Benchmark_Type": "N=30 Standard Clinical Evaluation"
+        "Benchmark_Type": "N=30 Standard Clinical Evaluation",
+        "Normalize_Query_For_Both": NORMALIZE_QUERY_FOR_BOTH
     },
     "Mappings": {}
 }
@@ -163,40 +164,43 @@ for case in BENCHMARK_CASES:
     c_id = case["id"]
     query = case["query"]
     axis = case["axis"]
-    
+
     logging.info(f"[{c_id:02d}/30] Generating Profile: '{query}'...")
     start_time = time.time()
-    
-    # 1. Normalize Query via RAG Pipeline
+
+    # 1. Normalize Query deterministically when available
     try:
         if hasattr(rag_app, 'normalize_medical_query'):
-            rag_search_term = rag_app.normalize_medical_query(query)
+            normalized_term = rag_app.normalize_medical_query(query)
         else:
-            rag_search_term = query
+            normalized_term = query
     except Exception as e:
         logging.warning(f"  ↳ Normalizer fallback to query: {e}")
-        rag_search_term = query
+        normalized_term = query
+
+    model_input_query = normalized_term if NORMALIZE_QUERY_FOR_BOTH else query
 
     # 2. Run RAG Engine Execution
-    rag_out, retrieved_docs = rag_app.run_disease_profile(rag_search_term)
-    
-    # 3. Run Vanilla Baseline Execution
-    vanilla_raw = vanilla_app.run_disease_profile(query)
+    rag_out, retrieved_docs = rag_app.run_disease_profile(model_input_query)
+
+    # 3. Run Vanilla Baseline Execution on matched input query
+    vanilla_raw = vanilla_app.run_disease_profile(model_input_query)
     vanilla_out = vanilla_raw[0] if isinstance(vanilla_raw, tuple) else vanilla_raw
-    
+
     exec_time = round(time.time() - start_time, 2)
     doc_evidence = [{"source": d.metadata.get("source", "Textbook"), "content": d.page_content} for d in retrieved_docs]
-    
+
     # Randomize Model A vs Model B Assignment
     pair = [("RAG_ClinicaMatrix", rag_out), ("Vanilla_Baseline", vanilla_out)]
-    random.shuffle(pair) 
-    
+    random.shuffle(pair)
+
     model_a_type, model_a_text = pair[0]
     model_b_type, model_b_text = pair[1]
-    
+
     secret_key["Mappings"][f"Case_{c_id}"] = {
         "Case_ID": c_id,
         "Query": query,
+        "Input_Query_Used": model_input_query,
         "Category": axis,
         "Model_A_True_Identity": model_a_type,
         "Model_B_True_Identity": model_b_type,
@@ -204,14 +208,15 @@ for case in BENCHMARK_CASES:
         "Model_B_SHA256": get_hash(model_b_text),
         "Execution_Time_Sec": exec_time
     }
-    
+
     audit_log["Cases"].append({
         "Case_ID": c_id,
         "Query": query,
-        "Normalized_Search_Term": rag_search_term,
+        "Normalized_Search_Term": normalized_term,
+        "Input_Query_Used": model_input_query,
         "Retrieved_Textbook_Chunks": doc_evidence
     })
-    
+
     case_sheet = f"""
 ================================================================================
 CASE {c_id:02d}: {query.upper()}
@@ -282,7 +287,7 @@ with open(OUTPUT_SHEETS_FILE, "w", encoding="utf-8") as f:
 
 with open(SECRET_KEY_FILE, "w", encoding="utf-8") as f:
     json.dump(secret_key, f, indent=4)
-    
+
 with open(AUDIT_LOG_FILE, "w", encoding="utf-8") as f:
     json.dump(audit_log, f, indent=4)
 
