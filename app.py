@@ -182,30 +182,36 @@ def run_disease_profile(disease_name: str):
     # 1. RETRIEVE CHUNKS WITH VECTOR DISTANCE SCORES
     results_with_scores = db.similarity_search_with_score(search_query, k=MAX_CHUNKS)
     
-    # 2. CALIBRATED DISTANCE FILTERING
+    # 2. CALIBRATED DISTANCE FILTERING (STRICT THRESHOLD; NO OUT-OF-BOUNDS FALLBACK)
     valid_docs = [doc for doc, score in results_with_scores if score <= MAX_L2_DISTANCE]
-    if not valid_docs and results_with_scores:
-        valid_docs = [results_with_scores[0][0]]
 
     if not valid_docs:
         refusal_report = f"""
 ### ⚠️ CLINICAL KNOWLEDGE REFUSAL: {search_query}
 
-**System Refusal:** The database retrieved 0 matching reference passages for **"{search_query}"**.
+**System Refusal:** The database retrieved 0 reference passages within the distance threshold (L2 <= {MAX_L2_DISTANCE}) for **"{search_query}"**.
 To prevent ungrounded hallucinations, the model refuses to synthesize guidance when no context exists in the repository.
 """
         return refusal_report, []
 
-    # 3. ENTITY MATCH FILTERING
+    # 3. ENTITY MATCH FILTERING (STRICT LEXICAL CHECK WHEN TOKENS > 3 CHARS EXIST)
     query_tokens = [t.lower() for t in re.split(r'\W+', search_query) if len(t) > 3]
-    filtered_docs = []
-    
-    for doc in valid_docs:
-        content_lower = doc.page_content.lower()
-        if any(token in content_lower for token in query_tokens) or len(valid_docs) == 1:
-            filtered_docs.append(doc)
-            
-    final_docs = filtered_docs if filtered_docs else valid_docs
+    if query_tokens:
+        final_docs = [
+            doc for doc in valid_docs
+            if any(token in doc.page_content.lower() for token in query_tokens)
+        ]
+    else:
+        final_docs = valid_docs
+
+    if not final_docs:
+        refusal_report = f"""
+### ⚠️ CLINICAL KNOWLEDGE REFUSAL: {search_query}
+
+**System Refusal:** Retrieved passages within the distance threshold did not match core query terms for **"{search_query}"**.
+To prevent ungrounded hallucinations, the model refuses to synthesize guidance without matching reference context.
+"""
+        return refusal_report, []
 
     context = "\n\n---\n\n".join(
         [doc.metadata.get("parent_context", doc.page_content) for doc in final_docs]
